@@ -1,5 +1,5 @@
 packages:
-  - 'gateway'
+  - 'apps/*'
   - 'services/*'
   - 'packages/*'
 allowBuilds:
