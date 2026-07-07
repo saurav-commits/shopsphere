@@ -2,5 +2,6 @@ packages:
   - 'apps/*'
   - 'services/*'
   - 'packages/*'
+  - '!packages/_template'
 allowBuilds:
   esbuild: set this to true or false
