@@ -8,10 +8,13 @@
 
     "esModuleInterop": true,
     "forceConsistentCasingInFileNames": true,
+
     "skipLibCheck": true,
 
     "declaration": true,
     "declarationMap": true,
-    "sourceMap": true
+
+    "sourceMap": true,
+    "ignoreDeprecations": "6.0"
   }
 }
