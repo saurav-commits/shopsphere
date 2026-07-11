@@ -10,9 +10,14 @@ import { generateAccessToken, generateRefreshToken } from "../utils/jwt.js";
 import { UnauthorizedError } from "../errors/UnauthorizedError.js";
 
 import { LoginDto } from "../types/auth.js";
+import { RefreshTokenRepository } from "../repositories/refresh-token.repository.js";
+import { sha256 } from "../utils/hash.js";
 
 export class AuthService {
     private readonly repository = new UserRepository();
+    private readonly userRepository = new UserRepository();
+    private readonly refreshTokenRepository = new RefreshTokenRepository();
+
 
     async register(data: RegisterDto) {
         const existingUser = await this.repository.findByEmail(data.email);
@@ -61,6 +66,16 @@ export class AuthService {
         const accessToken = generateAccessToken(payload);
         const refreshToken = generateRefreshToken(payload);
 
+        const tokenHash = sha256(refreshToken);
+
+        const expiresAt = new Date(Date.now() + 7*24*60*60*1000); // Default to 7 days if not set
+
+        await this.refreshTokenRepository.create({
+            userId: user.id,
+            tokenHash,
+            expiresAt: expiresAt,
+        });
+
         return {
             user: {
                 id: user.id,
@@ -71,6 +86,22 @@ export class AuthService {
             },
             accessToken,
             refreshToken,
+        };
+    }
+
+    async me(userId: string) {
+        const user = await this.repository.findById(userId);
+
+        if (!user) {
+            throw new UnauthorizedError("User not found");
+        }
+
+        return {
+            id: user.id,
+            firstName: user.firstName,
+            lastName: user.lastName,
+            email: user.email,
+            role: user.role,
         };
     }
 }

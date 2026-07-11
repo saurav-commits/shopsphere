@@ -46,4 +46,22 @@ export class AuthController {
             next(error);
         }
     }
+
+    async me(
+        req: Request,
+        res: Response,
+        next: NextFunction
+    ): Promise<void> {
+        try {
+            const user = await service.me(req.user!.userId);
+
+            ApiResponse.success(
+                res,
+                user,
+                "User profile fetched successfully"
+            );
+        } catch (error) {
+            next(error);
+        }
+    }
 }
